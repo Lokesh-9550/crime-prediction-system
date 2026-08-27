@@ -1,0 +1,41 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# --- Local dev database ---
+*.sqlite
+*.sqlite3
+backend/crime.db
+
+# --- Generated model artifacts + dataset ---
+backend/model/
+*.joblib
+metrics.json
+dataset.csv
+
+# --- Node / frontend ---
+node_modules/
+frontend/dist/
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# --- Environment ---
+.env
+.env.local
+*.local
+
+# --- Editor / OS ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

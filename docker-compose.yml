@@ -1,0 +1,54 @@
+# Crime Occurrence & Incident Prediction System
+# One command to run everything:  docker compose up --build
+#
+#   Frontend (app) -> http://localhost:3002
+#   Backend  (API) -> http://localhost:8002/api/health
+#
+# The backend trains the model on first boot (~30-60s) and persists it to a
+# named volume, so subsequent starts are fast.
+
+services:
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-crime}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-crime_root_pw}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-crime_root_pw}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD:-crime_root_pw}@db:3306/${MYSQL_DATABASE:-crime}
+      MODEL_DIR: /app/model
+      CORS_ORIGINS: "*"
+      SEED_SAMPLE_SIZE: "300"
+      GUNICORN_WORKERS: "2"
+      DB_WAIT_TIMEOUT: "120"
+    volumes:
+      - model_data:/app/model
+    ports:
+      - "8002:8002"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3002:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  model_data:
